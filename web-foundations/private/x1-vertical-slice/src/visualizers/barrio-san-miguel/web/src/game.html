@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barrio San Miguel · Make Sound Visible</title>
+  <script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+  <style>
+    html, body { height: 100%; margin: 0; overflow: hidden; background: #000; }
+    body { font: .95rem/1.45 system-ui; color: #fff; }
+    #escena { position: fixed; inset: 0; width: 100vw; height: 100vh; background: #beaecf; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #titulo { position: fixed; left: 1rem; top: .8rem; margin: 0; font-size: 1.05rem; letter-spacing: .04em; text-shadow: 0 1px 6px #000a; pointer-events: none; }
+    #inicio { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: .75rem; text-align: center; background: rgba(10,6,16,.38); backdrop-filter: blur(3px); z-index: 5; }
+    #inicio[hidden] { display: none; }
+    #inicio p { max-width: 38ch; margin: 0; font-size: 1.1rem; text-shadow: 0 1px 8px #000a; }
+    /* Menú de esquina, transparente */
+    #menu { position: fixed; right: .8rem; top: .8rem; z-index: 4; width: min(26rem, calc(100vw - 1.6rem)); max-height: calc(100vh - 1.6rem); overflow: auto; border-radius: 14px; background: rgba(16,10,24,.42); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.18); }
+    #menu > summary { list-style: none; cursor: pointer; padding: .55rem .9rem; font-weight: 600; min-height: 44px; display: flex; align-items: center; justify-content: space-between; }
+    #menu > summary::-webkit-details-marker { display: none; }
+    #menu:not([open]) { width: auto; }
+    #menu .cuerpo { padding: 0 .9rem .8rem; }
+    #estado-barra { position: fixed; left: .8rem; bottom: .8rem; z-index: 3; max-width: min(34rem, calc(100vw - 1.6rem)); font-size: .8rem; padding: .4rem .7rem; border-radius: 10px; background: rgba(16,10,24,.42); backdrop-filter: blur(6px); text-shadow: 0 1px 3px #000a; }
+    #estado-barra p { margin: .1rem 0; max-width: none; }
+    fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0 0; padding: .5rem; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; }
+    legend { padding: 0 .3rem; }
+    button, input { min-height: 44px; }
+    button { padding: .4rem .8rem; font: inherit; color: #fff; cursor: pointer; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 8px; }
+    button:hover:not(:disabled) { background: rgba(255,255,255,.28); }
+    button:disabled { cursor: default; opacity: .55; }
+    #iniciar { font-size: 1.1rem; padding: .7rem 1.6rem; background: rgba(109,20,104,.85); }
+    :focus-visible { outline: 3px solid #ffd54a; outline-offset: 3px; }
+    p { max-width: 75ch; }
+    #radio-panel { flex-basis: 100%; }
+    #radio-nombre, #tiempo, #rendimiento { font-variant-numeric: tabular-nums; }
+    summary { cursor: pointer; }
+    #ayuda summary { min-height: 44px; padding-block: .5rem; }
+    input[type="range"] { accent-color: #ff6ad5; max-width: 100%; vertical-align: middle; }
+    /* Portada y HUD de videojuego */
+    #inicio { background: radial-gradient(ellipse at center, rgba(40,10,50,.35), rgba(8,4,14,.8)); backdrop-filter: none; }
+    #inicio h2 { margin: 0; font: 900 clamp(2.2rem, 7vw, 5rem)/1 'Impact', 'Arial Black', system-ui; letter-spacing: .06em; text-transform: uppercase; color: #ffd54a; text-shadow: 0 3px 0 #b0125f, 0 0 28px #ff2d95aa; }
+    #inicio .sub { font-size: .95rem; letter-spacing: .3em; text-transform: uppercase; color: #ffe9f4; margin: 0 0 1rem; }
+    #inicio .teclas { font-size: .8rem; opacity: .8; max-width: 52ch; }
+    #iniciar { font: 800 1.2rem system-ui; letter-spacing: .2em; text-transform: uppercase; padding: .8rem 2.6rem; border: 2px solid #ffd54a; background: linear-gradient(#ff2d95, #b0125f); box-shadow: 0 0 24px #ff2d9588; border-radius: 6px; }
+    #iniciar:hover:not(:disabled) { background: linear-gradient(#ff5cae, #d01672); transform: scale(1.04); }
+    #hud-radio { position: fixed; left: 1rem; top: .8rem; z-index: 3; padding: .35rem .8rem; border-radius: 4px; background: rgba(8,4,14,.45); border-left: 4px solid #ff2d95; font: 700 .95rem system-ui; letter-spacing: .08em; text-transform: uppercase; }
+    #hud-onda { position: fixed; left: 1rem; top: 3.6rem; z-index: 3; display: flex; align-items: center; gap: .5rem; padding: .3rem .7rem; border-radius: 4px; background: rgba(8,4,14,.45); border-left: 4px solid #ffd54a; }
+    #hud-onda[hidden], #hud-radio[hidden], #hud-vel[hidden], #pista[hidden] { display: none; }
+    #hud-vel { position: fixed; right: 1.2rem; bottom: 1rem; z-index: 3; text-align: right; font: italic 900 3rem/1 'Impact','Arial Black',system-ui; color: #ffd54a; text-shadow: 0 2px 0 #b0125f, 0 0 16px #0009; }
+    #hud-vel small { display: block; font: 700 .75rem system-ui; letter-spacing: .3em; color: #fff; }
+    #pista { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 3; padding: .3rem .9rem; border-radius: 4px; background: rgba(8,4,14,.45); font: 600 .8rem system-ui; letter-spacing: .08em; white-space: nowrap; }
+    #pista kbd { display: inline-block; min-width: 1.4em; padding: 0 .35em; margin-right: .25em; border: 1px solid #fff9; border-bottom-width: 3px; border-radius: 4px; text-align: center; font: 800 .8rem system-ui; color: #ffd54a; }
+    #estado { position: fixed; left: 50%; bottom: 4.2rem; transform: translateX(-50%); z-index: 3; margin: 0; padding: .35rem 1rem; border-radius: 4px; background: rgba(8,4,14,.55); font-weight: 600; text-align: center; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    #menu { top: .8rem; right: .8rem; }
+    #menu > summary::after { content: '⚙'; margin-left: .6rem; }
+    #menu[hidden] { display: none; }
+    #estado-barra { display: none; }
+    #menu .estado-menu p { margin: .2rem 0; font-size: .8rem; opacity: .85; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto; } }
+  
+    /* Menú v2: panel de cristal con borde cromado, botones en rejilla y deslizadores con su etiqueta encima. */
+    #menu { width: min(23rem, calc(100vw - 1.6rem)); border-radius: 18px; background: linear-gradient(160deg, rgba(20,10,30,.78), rgba(8,8,16,.72)); border: 1px solid rgba(255,255,255,.25); box-shadow: 0 0 0 1px rgba(255,45,149,.35), 0 0 28px rgba(255,45,149,.25), inset 0 1px 0 rgba(255,255,255,.35); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); color: #f4f0ff; scrollbar-width: thin; }
+    #menu > summary { justify-content: flex-start; gap: .45rem; font-size: .95rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+    #menu > summary sup, #menu > summary kbd { font-size: .6rem; opacity: .7; letter-spacing: 0; }
+    #menu > summary::after { margin-left: auto; }
+    #menu[open] > summary { border-bottom: 1px solid rgba(255,255,255,.14); }
+    #menu fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; border: 0; padding: .2rem 0 0; margin: .6rem 0 0; }
+    #menu legend { float: none; grid-column: 1 / -1; width: 100%; margin: 0 0 .1rem; padding: 0; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: #ffd54a; }
+    #menu button { min-height: 40px; padding: .35rem .6rem; font: 600 .82rem/1.1 inherit; color: #fff; background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.06)); border: 1px solid rgba(255,255,255,.28); border-radius: 10px; cursor: pointer; text-align: center; }
+    #menu button:hover { background: linear-gradient(180deg, rgba(255,45,149,.55), rgba(255,45,149,.2)); border-color: #ff2d95; }
+    #menu button:focus-visible { outline: 2px solid #ffd54a; outline-offset: 2px; }
+    #menu #radio-panel { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin-top: .4rem; padding: .65rem; border-radius: 12px; background: rgba(0,0,0,.35); border: 1px solid rgba(182,255,92,.25); }
+    #menu #radio-nombre { grid-column: 1 / -1; margin: 0; padding: .45rem .6rem; border-radius: 8px; background: #050d08; color: #b6ff5c; font: 700 .95rem/1.2 ui-monospace, Menlo, monospace; letter-spacing: .04em; text-shadow: 0 0 8px rgba(182,255,92,.6); }
+    #menu #radio-panel label { grid-column: 1 / -1; margin: .3rem 0 -.2rem; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
+    #menu #radio-panel label:has(#loop) { display: flex; align-items: center; gap: .4rem; text-transform: none; letter-spacing: 0; font-size: .8rem; opacity: 1; margin: .3rem 0 0; }
+    #menu #radio-panel input[type=range] { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: #ff2d95; }
+    #menu #tiempo { grid-column: 1 / -1; text-align: right; font: .72rem ui-monospace, Menlo, monospace; opacity: .8; margin-top: -.2rem; }
+    #menu #ayuda { margin-top: .7rem; border-top: 1px solid rgba(255,255,255,.14); padding-top: .5rem; }
+    #menu #ayuda summary { cursor: pointer; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #ffd54a; }
+    #menu #ayuda p { margin: .45rem 0; font-size: .74rem; line-height: 1.45; opacity: .85; }
+    #menu .estado-menu { margin-top: .6rem; }
+    #hud-radio.cargando::after { content: ' · cargando…'; color: #ffd54a; animation: parpadeo 1s steps(2) infinite; }
+    @keyframes parpadeo { 50% { opacity: .3; } }
+    @media (prefers-reduced-motion: reduce) { #hud-radio.cargando::after { animation: none; } }
+</style>
+</head>
+<body>
+<p id="anuncio" class="sr" role="status" aria-live="polite"></p>
+<h1 id="titulo" hidden>Barrio San Miguel</h1>
+<div id="hud-radio" hidden aria-hidden="true"></div>
+<div id="hud-onda" hidden aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30" fill="#ffd54a"><path d="M4 12h6l8-7v22l-8-7H4z"/><path d="M22 10c3 3 3 9 0 12M25 7c5 5 5 13 0 18" fill="none" stroke="#ff2d95" stroke-width="2.4" stroke-linecap="round"/></svg><canvas id="onda" width="200" height="44"></canvas></div>
+<div id="hud-vel" hidden aria-hidden="true">0<small>km/h</small></div>
+<div id="pista" hidden aria-hidden="true"><kbd>E</kbd>llave / subir <kbd>F</kbd>golpear <kbd>G</kbd>saludar <kbd>V</kbd>cámara <kbd>Q</kbd><kbd>T</kbd>radio <kbd>H</kbd>menú</div>
+<div id="escena" tabindex="0" role="region" aria-label="Barrio en tercera o primera persona" aria-describedby="ayuda"></div>
+<section id="inicio" aria-label="Inicio"><p class="sub">Make Sound Visible</p><h2>Barrio San Miguel</h2><p>El Tsuru pone la música. Acércate con Andrea, usa la llave y mira cómo cambia el barrio.</p><button id="iniciar" disabled>Jugar</button><p class="teclas">WASD mover · E llave / subir · F golpear · G saludar · V cámara · Q/rueda radio · H menú</p></section>
+<details id="menu" hidden>
+  <summary>Menú <small>(H)</small></summary>
+  <div class="cuerpo">
+  <fieldset id="controles" disabled>
+    <legend>Andrea y el Tsuru</legend>
+    <button id="interactuar" aria-keyshortcuts="E">Llave / subir / bajar (E)</button>
+    <button id="saludar" aria-keyshortcuts="G">Saludar (G)</button>
+    <button id="golpear" aria-keyshortcuts="F">Golpear (F)</button>
+    <button id="camara" aria-keyshortcuts="V">Cambiar cámara (V)</button>
+    <button id="reset" aria-keyshortcuts="R">Reiniciar (R)</button>
+    <section id="radio-panel" tabindex="0" aria-label="Radio: Q o izquierda anterior; E o derecha siguiente">
+      <p id="radio-nombre" aria-live="polite" aria-atomic="true">88.5 FM · Patio cumbia</p>
+      <button id="anterior">Estación anterior</button><button id="siguiente">Estación siguiente</button>
+      <button id="musica" aria-keyshortcuts="P">Reproducir (P)</button>
+      <button id="silenciar" aria-keyshortcuts="M" aria-pressed="false">Silencio (M)</button>
+      <label for="volumen">Ganancia</label><input id="volumen" type="range" min="0" max="1" step="0.01" value="1">
+      <label for="seek">Posición de audio</label><input id="seek" type="range" min="0" max="1" step="0.1" value="0"><output id="tiempo" for="seek">0 / 0 s</output>
+      <label><input id="loop" type="checkbox" checked> Repetir (O)</label>
+    </section>
+  </fieldset>
+  <details id="ayuda">
+    <summary>Cómo jugar (H)</summary>
+    <p>WASD o flechas: caminar y conducir. Shift: correr a pie. Espacio: freno de mano. E junto a la puerta: llave, después subir; dentro: bajar con el coche detenido. F: golpe; G: saludo; alcance 1,6 m delante. V: cámara frontal o trasera.</p>
+    <p>Arrastra el ratón, usa IJKL o el stick derecho para mirar. Q: estación anterior; rueda sobre la escena: cambiar estación. En el panel Radio, Q/E o flechas izquierda/derecha sintonizan. Fuera del panel, E siempre controla el coche y las flechas mueven.</p>
+    <p>P: reproducir/pausar. M: silencio. −/+: volumen. [ y ]: retroceder/avanzar 5 segundos. O: repetir. R: reiniciar todo. Esc: soltar movimiento. Tab: recorrer controles. Se respeta el movimiento reducido del sistema.</p>
+  </details>
+  <div class="estado-menu"><p id="audio-estado" role="status">Audio pendiente de activación.</p><p id="wasm-estado" role="status">Cargando análisis de audio.</p><p id="rendimiento">Medición de NPC pendiente.</p></div>
+  </div>
+</details>
+<p id="estado" aria-live="polite" aria-atomic="true">Cargando el barrio, el Tsuru y Andrea.</p>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
