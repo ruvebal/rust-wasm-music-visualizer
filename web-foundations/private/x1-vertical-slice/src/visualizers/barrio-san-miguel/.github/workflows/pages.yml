@@ -1,0 +1,46 @@
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar three
+        run: cd web && npm ci
+      - name: Pruebas
+        run: cd web && npm test
+      - name: Montar el sitio
+        run: |
+          P="/${GITHUB_REPOSITORY#*/}"
+          mkdir -p _site/web/node_modules/three/examples
+          cp -r assets _site/assets
+          cp -r web/src web/public _site/web/
+          [ -d web/audio-local ] && cp -r web/audio-local _site/web/audio-local
+          cp -r web/node_modules/three/build _site/web/node_modules/three/build
+          cp -r web/node_modules/three/examples/jsm _site/web/node_modules/three/examples/jsm
+          # El juego pide /assets/... y /web/...: bajo /<repo>/ hay que anteponer el prefijo.
+          find _site/web/src -name '*.js' -exec sed -i -E "s#(['\"\`])/(assets|web)/#\1${P}/\2/#g" {} +
+          echo '<!doctype html><meta charset=utf-8><meta http-equiv=refresh content="0;url=web/src/game.html"><a href="web/src/game.html">Barrio San Miguel</a>' > _site/index.html
+          du -sh _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
