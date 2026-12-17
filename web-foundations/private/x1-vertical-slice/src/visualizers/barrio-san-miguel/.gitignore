@@ -1,0 +1,7 @@
+node_modules/
+target/
+.DS_Store
+/recursos/
+*.blend
+*.blend1
+/encargo-*.md

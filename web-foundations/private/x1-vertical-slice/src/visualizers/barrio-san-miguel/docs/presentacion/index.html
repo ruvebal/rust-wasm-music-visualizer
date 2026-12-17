@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barrio San Miguel: cómo está hecho</title>
+<style>
+:root{
+  --fondo:#150612; --fondo2:#220a1d; --linea:#4a1f40;
+  --rosa:#ff2f92; --amarillo:#ffc82e; --texto:#fff3f8; --suave:#d9b9cb; --verde:#7dffb0;
+  --display:"Arial Black","Helvetica Neue",Arial,sans-serif;
+  --cuerpo:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --codigo:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--fondo);color:var(--texto);font:400 1.125rem/1.55 var(--cuerpo)}
+a{color:var(--amarillo)}
+:focus-visible{outline:3px solid var(--amarillo);outline-offset:3px}
+section{min-height:100vh;scroll-snap-align:start;padding:clamp(2rem,6vw,5rem) clamp(1.25rem,6vw,6rem);display:flex;flex-direction:column;justify-content:center;gap:1.4rem;border-bottom:1px solid var(--linea);position:relative}
+h1,h2{font-family:var(--display);line-height:1.02;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(2.6rem,8vw,6.5rem)}
+h2{font-size:clamp(1.9rem,4.6vw,3.6rem);max-width:22ch}
+h3{font-family:var(--display);font-size:1.15rem;margin:0 0 .4rem;color:var(--amarillo)}
+p{margin:0;max-width:62ch}
+.lead{font-size:1.3rem;color:var(--suave)}
+.rosa{color:var(--rosa)}
+.amarillo{color:var(--amarillo)}
+code,pre{font-family:var(--codigo)}
+code{background:var(--fondo2);padding:.08em .35em;border-radius:4px;color:var(--amarillo);font-size:.92em}
+pre{background:#0d0309;border:1px solid var(--linea);border-left:4px solid var(--rosa);margin:0;padding:1rem 1.2rem;overflow:auto;font-size:.95rem;line-height:1.5;color:#ffe9f3;max-width:100%}
+pre .c{color:#a98aa0}
+pre .k{color:var(--rosa)}
+pre .n{color:var(--amarillo)}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.2rem,3vw,3rem);align-items:start}
+.dos.desigual{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+@media (max-width:860px){.dos,.dos.desigual{grid-template-columns:1fr}}
+figure{margin:0}
+figure img{width:100%;display:block;border:1px solid var(--linea)}
+figcaption{font-size:.9rem;color:var(--suave);margin-top:.4rem}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:var(--cuerpo);fill:var(--texto)}
+svg .caja{fill:var(--fondo2);stroke:var(--rosa);stroke-width:2}
+svg .caja.amarilla{stroke:var(--amarillo)}
+svg .caja.verde{stroke:var(--verde)}
+svg .caja.discont{stroke-dasharray:6 5;stroke:var(--suave)}
+svg .t{font-size:17px;font-weight:700}
+svg .s{font-size:13.5px;fill:var(--suave)}
+svg .flecha{stroke:var(--suave);stroke-width:2;fill:none}
+svg .flecha.r{stroke:var(--rosa)}
+svg .flecha.a{stroke:var(--amarillo)}
+.tabla{width:100%;border-collapse:collapse;font-size:1rem}
+.tabla th,.tabla td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--linea);vertical-align:top}
+.tabla th{color:var(--amarillo);font-family:var(--display);font-weight:400;font-size:.95rem}
+.nota{border-left:4px solid var(--amarillo);padding:.2rem 0 .2rem 1rem;color:var(--suave);max-width:70ch}
+.nota strong{color:var(--texto)}
+.pendiente{border:1px dashed var(--rosa);padding:.9rem 1.1rem;max-width:70ch}
+.pendiente strong{color:var(--rosa)}
+.tecla{display:inline-block;background:var(--amarillo);color:#1a0614;font:700 .9rem var(--codigo);padding:.05rem .5rem;border-radius:5px;margin-right:.15rem}
+.control{display:flex;flex-direction:column;gap:.6rem;background:var(--fondo2);border:1px solid var(--linea);padding:1.1rem}
+.control label{font-weight:700}
+.control input[type=range]{width:100%;accent-color:var(--rosa)}
+.control output{font-family:var(--codigo);color:var(--amarillo)}
+button{font:700 1rem var(--cuerpo);background:var(--rosa);color:#1a0614;border:0;padding:.6rem 1.1rem;cursor:pointer;border-radius:4px}
+button:hover{background:var(--amarillo)}
+.estado{font-family:var(--codigo);min-height:2.6em}
+.si{color:var(--verde)}
+.no{color:var(--suave)}
+nav.hud{position:fixed;right:1rem;bottom:1rem;z-index:9;display:flex;gap:.5rem;align-items:center;background:rgba(21,6,18,.92);border:1px solid var(--linea);padding:.4rem .6rem}
+nav.hud span{font-family:var(--codigo);font-size:.9rem;color:var(--suave);min-width:5ch;text-align:center}
+nav.hud button{padding:.3rem .7rem}
+.portada{background:radial-gradient(1100px 500px at 85% 20%,rgba(255,47,146,.28),transparent 60%),var(--fondo)}
+.pie{font-size:.9rem;color:var(--suave)}
+.glos dt{font-family:var(--display);color:var(--amarillo);margin-top:.9rem}
+.glos dd{margin:.15rem 0 0;color:var(--texto);max-width:70ch}
+.bandas{display:flex;height:2.2rem;border:1px solid var(--linea);font-size:.8rem;font-family:var(--codigo)}
+.bandas div{display:flex;align-items:center;justify-content:center;color:#1a0614;font-weight:700}
+.marca{height:1.4rem;position:relative;margin:.2rem 0 .8rem}
+.marca i{position:absolute;top:0;width:2px;height:1.4rem;background:var(--texto)}
+
+/* Estilo barrio: paredes pintadas, toldo, banqueta amarilla, rótulo */
+:root{--asfalto:#1d1a1f;--tinta:#1b0d12;--rojo:#d62828;--azul:#1f4e9c;--salmon:#ef8a6c;--menta:#5cc49a;--magenta:#c2185b;--sol:#ffc82e}
+body{background:var(--asfalto)}
+section{--pared:var(--azul);--t:#fff;background:var(--pared);color:var(--t);border-bottom:0;padding-top:clamp(3.5rem,7vw,6rem);padding-bottom:clamp(3rem,6vw,5rem)}
+main>section:nth-child(5n+1){--pared:var(--azul);--t:#fff}
+main>section:nth-child(5n+2){--pared:var(--salmon);--t:var(--tinta)}
+main>section:nth-child(5n+3){--pared:var(--sol);--t:var(--tinta)}
+main>section:nth-child(5n+4){--pared:var(--menta);--t:var(--tinta)}
+main>section:nth-child(5n){--pared:var(--magenta);--t:#fff}
+section::before{content:"";position:absolute;left:0;right:0;top:0;height:34px;background:repeating-linear-gradient(90deg,var(--rojo) 0 56px,#fff 56px 112px);box-shadow:0 8px 0 rgba(0,0,0,.22);clip-path:polygon(0 0,100% 0,100% 70%,98% 100%,96% 70%,94% 100%,92% 70%,90% 100%,88% 70%,86% 100%,84% 70%,82% 100%,80% 70%,78% 100%,76% 70%,74% 100%,72% 70%,70% 100%,68% 70%,66% 100%,64% 70%,62% 100%,60% 70%,58% 100%,56% 70%,54% 100%,52% 70%,50% 100%,48% 70%,46% 100%,44% 70%,42% 100%,40% 70%,38% 100%,36% 70%,34% 100%,32% 70%,30% 100%,28% 70%,26% 100%,24% 70%,22% 100%,20% 70%,18% 100%,16% 70%,14% 100%,12% 70%,10% 100%,8% 70%,6% 100%,4% 70%,2% 100%,0 70%)}
+section::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:var(--sol);border-top:4px solid var(--tinta)}
+h1,h2{color:var(--t)}
+h2{text-transform:uppercase;letter-spacing:.01em}
+h2::after{content:"";display:block;width:140px;height:10px;margin-top:.7rem;background:repeating-linear-gradient(90deg,var(--t) 0 14px,transparent 14px 24px)}
+h3{color:inherit;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.lead,.pie{color:inherit;opacity:.92}
+a{color:inherit;text-decoration-thickness:3px}
+.rosa,.amarillo{color:inherit}
+code{background:rgba(0,0,0,.2);color:inherit;font-weight:700}
+.nota{border-left-color:currentColor;color:inherit}
+.nota strong{color:inherit}
+.pendiente{border:3px dashed currentColor;background:rgba(0,0,0,.12)}
+.pendiente strong{color:inherit}
+.tecla{border:2px solid var(--tinta);color:var(--tinta);background:var(--sol)}
+svg,.control,pre,.tabla,figure img{background:var(--asfalto);color:var(--texto);border:3px solid var(--tinta);box-shadow:7px 7px 0 var(--tinta)}
+svg{padding:.6rem}
+.control p,.control label,.control div{color:var(--texto)}
+.control output{color:var(--sol)}
+pre{border-left:3px solid var(--tinta)}
+.tabla th,.tabla td{border-bottom-color:#4a3a45}
+.tabla th{color:var(--sol)}
+.pie code,.nota code,p code{color:inherit}
+figure img{padding:0}
+figcaption{color:inherit}
+dt{color:inherit!important;text-decoration:underline;text-decoration-thickness:3px}
+button{background:var(--sol);color:var(--tinta);border:3px solid var(--tinta);box-shadow:3px 3px 0 var(--tinta)}
+button:hover{background:#fff}
+nav.hud{background:var(--asfalto);border:3px solid var(--sol)}
+.portada{background:var(--azul)}
+.portada h1{text-transform:uppercase;color:var(--sol);-webkit-text-stroke:3px var(--tinta);paint-order:stroke fill;text-shadow:7px 7px 0 var(--magenta),12px 12px 0 var(--tinta);transform:rotate(-2deg);transform-origin:left}
+.cartel{transform:rotate(2.5deg);background:#fff;padding:.7rem .7rem 1.6rem;box-shadow:8px 8px 0 var(--tinta);max-width:520px;justify-self:center}
+.cartel img{border:0;box-shadow:none;padding:0}
+.cartel figcaption{color:var(--tinta);font-weight:700;margin-top:.7rem;text-align:center;text-transform:uppercase;font-size:.85rem}
+@media (prefers-reduced-motion:no-preference){.portada h1{transition:transform .3s}.portada h1:hover{transform:rotate(0)}}
+.bandas{border:3px solid var(--tinta)}
+</style>
+</head>
+<body>
+<nav class="hud" aria-label="Navegación de la presentación">
+  <button type="button" id="ant" aria-label="Diapositiva anterior">←</button>
+  <span id="pos" aria-live="polite">1 / 16</span>
+  <button type="button" id="sig" aria-label="Diapositiva siguiente">→</button>
+</nav>
+
+<main>
+
+<!-- 1 -->
+<section class="portada" aria-labelledby="t1">
+  <div class="dos desigual" style="align-items:center">
+    <div style="display:flex;flex-direction:column;gap:1.4rem">
+      <h1 id="t1">Barrio<br>San Miguel</h1>
+      <p class="lead">Un barrio de tianguis que se mueve con la música. Aquí se explica cómo está hecho y qué hace cada pieza.</p>
+      <p class="pie">Andrea Ávila · reto «Hacer visible el sonido» · Three.js + Web Audio + Rust/Wasm · 10 dic 2026<br>Teclas: flechas, <span class="tecla">Re Pág</span> y <span class="tecla">Av Pág</span> para moverte.</p>
+    </div>
+    <figure class="cartel"><img src="img/1_golpe.png" alt="Captura del juego: calle de tianguis con puestos de toldos rojos y azules, postes y una persona que reacciona a un golpe" width="1280" height="577"><figcaption>La calle del tianguis</figcaption></figure>
+  </div>
+</section>
+
+<!-- 2 -->
+<section aria-labelledby="t2">
+  <div class="dos desigual">
+    <div style="display:flex;flex-direction:column;gap:1.2rem">
+      <h2 id="t2">El sonido sacude el barrio</h2>
+      <p>El juego es un tianguis con un Tsuru rosa con bocinas enormes. Lo que suena en la radio del coche mueve la escena: el coche vibra, los woofers se hinchan, los toldos tiemblan, las luces cambian de color y la gente reacciona.</p>
+      <p>Para eso hay que convertir sonido en números y los números en movimiento. Todo lo demás de esta presentación explica esa cadena.</p>
+      <p class="nota"><strong>Contexto mexicano.</strong> El coche de colores chillones con bocinas horribles es una escena de los barrios de Guadalajara. Andrea lo cuenta en <code>docs/CONCEPTO.md</code>; ese texto está pendiente de que ella lo reescriba con sus palabras.</p>
+    </div>
+    <figure>
+      <img src="img/5_musica.png" alt="Captura del juego: el Tsuru rosa con el cofre abierto en una calle de tianguis, con la emisora 88.5 FM Patio Cumbia en pantalla" width="1280" height="577">
+      <figcaption>Captura del juego. Arriba a la izquierda, la emisora y la onda que sale del análisis.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 3 -->
+<section aria-labelledby="t3">
+  <h2 id="t3">El camino completo, de un MP3 a una luz</h2>
+  <svg viewBox="0 0 1200 330" role="img" aria-labelledby="d3t d3d">
+    <title id="d3t">Cadena del sonido a la escena</title>
+    <desc id="d3d">Cinco etapas: audio y Web Audio, análisis FFT, procesador Rust Wasm que da seis números, visualizador, escena Three.js.</desc>
+    <defs><marker id="p1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9b9cb"/></marker></defs>
+    <rect class="caja" x="10" y="40" width="200" height="90" rx="6"/><text class="t" x="110" y="78" text-anchor="middle">Radio</text><text class="s" x="110" y="100" text-anchor="middle">10 MP3 o síntesis</text>
+    <rect class="caja" x="260" y="40" width="200" height="90" rx="6"/><text class="t" x="360" y="78" text-anchor="middle">Web Audio</text><text class="s" x="360" y="100" text-anchor="middle">filtro, limitador, FFT</text>
+    <rect class="caja amarilla" x="510" y="40" width="200" height="90" rx="6"/><text class="t" x="610" y="78" text-anchor="middle">Rust → Wasm</text><text class="s" x="610" y="100" text-anchor="middle">analyze(): 6 números</text>
+    <rect class="caja" x="760" y="40" width="200" height="90" rx="6"/><text class="t" x="860" y="78" text-anchor="middle">createVisualizer</text><text class="s" x="860" y="100" text-anchor="middle">números → propiedades</text>
+    <rect class="caja" x="1010" y="40" width="180" height="90" rx="6"/><text class="t" x="1100" y="78" text-anchor="middle">Three.js</text><text class="s" x="1100" y="100" text-anchor="middle">escena WebGL2</text>
+    <path marker-end="url(#p1)" class="flecha" d="M210 85H258"/><path marker-end="url(#p1)" class="flecha" d="M460 85H508"/><path marker-end="url(#p1)" class="flecha a" d="M710 85H758"/><path marker-end="url(#p1)" class="flecha" d="M960 85H1008"/>
+    <text class="s" x="110" y="165" text-anchor="middle">archivo</text>
+    <text class="s" x="360" y="165" text-anchor="middle">4096 valores en dB</text>
+    <text class="s" x="610" y="165" text-anchor="middle">graves · medios · agudos</text>
+    <text class="s" x="610" y="185" text-anchor="middle">centroide · pulso · nivel</text>
+    <text class="s" x="860" y="165" text-anchor="middle">vibración, luz, niebla, toldos</text>
+    <text class="s" x="1100" y="165" text-anchor="middle">lo que se ve</text>
+    <path marker-end="url(#p1)" class="flecha r" d="M440 130V240H170V130" style="stroke-dasharray:6 5"/>
+    <text class="s" x="235" y="262" text-anchor="middle">el mismo audio sale por los altavoces (con altavoz roto y lejanía)</text>
+  </svg>
+  <p>Cada fotograma el juego pide al analizador el espectro actual, se lo pasa a Rust y recibe seis números entre 0 y 1. El visualizador solo lee esos seis números.</p>
+</section>
+
+<!-- 4 -->
+<section aria-labelledby="t4">
+  <h2 id="t4">Web Audio: la cadena de la radio</h2>
+  <div class="dos">
+    <svg viewBox="0 0 520 560" role="img" aria-labelledby="d4t">
+      <title id="d4t">Nodos de Web Audio en orden</title>
+      <defs><marker id="p2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9b9cb"/></marker></defs>
+      <rect class="caja" x="130" y="10" width="260" height="46" rx="5"/><text class="t" x="260" y="39" text-anchor="middle">BufferSource (la canción)</text>
+      <rect class="caja" x="130" y="86" width="260" height="46" rx="5"/><text class="t" x="260" y="115" text-anchor="middle">Filtro paso alto 60 Hz</text>
+      <rect class="caja" x="130" y="162" width="260" height="46" rx="5"/><text class="t" x="260" y="191" text-anchor="middle">Ganancia (volumen)</text>
+      <rect class="caja" x="130" y="238" width="260" height="46" rx="5"/><text class="t" x="260" y="267" text-anchor="middle">Limitador −6 dBFS</text>
+      <rect class="caja amarilla" x="130" y="314" width="260" height="46" rx="5"/><text class="t" x="260" y="343" text-anchor="middle">Analizador FFT 8192</text>
+      <rect class="caja discont" x="20" y="410" width="200" height="60" rx="5"/><text class="t" x="120" y="437" text-anchor="middle">Altavoz roto</text><text class="s" x="120" y="456" text-anchor="middle">deformación de graves</text>
+      <rect class="caja discont" x="300" y="410" width="200" height="60" rx="5"/><text class="t" x="400" y="437" text-anchor="middle">Lejanía</text><text class="s" x="400" y="456" text-anchor="middle">filtro paso bajo + atenuación</text>
+      <rect class="caja" x="130" y="500" width="260" height="46" rx="5"/><text class="t" x="260" y="529" text-anchor="middle">Techo −6 dBFS → altavoces</text>
+      <path marker-end="url(#p2)" class="flecha" d="M260 56V86"/><path marker-end="url(#p2)" class="flecha" d="M260 132V162"/><path marker-end="url(#p2)" class="flecha" d="M260 208V238"/><path marker-end="url(#p2)" class="flecha" d="M260 284V314"/>
+      <path marker-end="url(#p2)" class="flecha" d="M200 360L130 410"/><path marker-end="url(#p2)" class="flecha" d="M320 360L400 410"/>
+      <path marker-end="url(#p2)" class="flecha" d="M120 470L200 500"/><path marker-end="url(#p2)" class="flecha" d="M400 470L320 500"/>
+    </svg>
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <p><strong>Antes del análisis</strong> se limpia y se limita la señal, para que los números no dependan de un MP3 con el volumen más alto que otro.</p>
+      <p><strong>Después del análisis</strong> la señal se estropea a propósito (altavoz roto) y se aleja según la distancia al coche. Esas dos cosas cambian lo que oyes, no lo que se mide.</p>
+      <p>El techo de −6 dBFS va al final porque el filtro de lejanía podía pasarse del recorte. El comentario de <code>web/src/blast.js</code> anota un exceso medido de +0,44 dB antes de mover el techo.</p>
+      <p class="nota">El techo limita la señal digital. No controla el volumen físico del dispositivo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section aria-labelledby="t5">
+  <h2 id="t5">De decibelios a un número que Rust entiende</h2>
+  <div class="dos">
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <p>El analizador de Web Audio entrega una <strong>FFT</strong>: 4096 valores, uno por cada «cajón» de frecuencia (<em>bin</em>), medidos en decibelios (negativos, de −100 a 0 aproximadamente).</p>
+      <p>Rust espera amplitudes lineales entre 0 y 1. La conversión es una línea de <code>game.js</code>:</p>
+      <pre>linearSpectrum[i] = bounded(<span class="n">4</span> * <span class="n">10</span> ** (spectrum[i] / <span class="n">20</span>))</pre>
+      <p><code>10 ** (dB/20)</code> pasa de decibelios a amplitud. El <code>4</code> es una ganancia fija de sensibilidad elegida para estas fuentes; su ajuste acústico está pendiente. <code>bounded</code> deja el resultado entre 0 y 1 y convierte cualquier valor raro en 0.</p>
+    </div>
+    <div class="control">
+      <label for="db">Un bin a este nivel en decibelios</label>
+      <input id="db" type="range" min="-100" max="0" step="1" value="-30">
+      <div>Decibelios: <output id="dbv">−30</output> dB</div>
+      <div>Amplitud lineal sin ganancia: <output id="lin">0,032</output></div>
+      <div>Después de ×4 y acotar: <output id="lin4">0,126</output></div>
+      <p class="pie">Mueve el control: el valor satura en 1 a partir de −12 dB.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section aria-labelledby="t6">
+  <h2 id="t6">Rust y Wasm: por qué y cómo hablan</h2>
+  <div class="dos">
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <p><strong>Rust</strong> es el lenguaje de <code>rust/sonido/src/lib.rs</code>. Se compila a <strong>WebAssembly</strong> (<code>sonido.wasm</code>, 1,8 KB) y el navegador lo ejecuta junto al JavaScript.</p>
+      <p>JavaScript y Wasm no comparten objetos. Comparten una <strong>memoria lineal</strong>: un bloque de bytes. El módulo reserva dentro de él una zona de entrada y una de salida, y le dice a JavaScript dónde están.</p>
+      <p>Por seguridad, el módulo nunca acepta punteros de fuera. JavaScript escribe en la zona que Rust reservó, y no al revés.</p>
+      <p class="nota">Si el binario no carga o su interfaz no coincide, el juego anuncia «Wasm no disponible» y usa una copia idéntica de la lógica en JavaScript.</p>
+    </div>
+    <svg viewBox="0 0 520 440" role="img" aria-labelledby="d6t d6d">
+      <title id="d6t">Memoria compartida entre JavaScript y Wasm</title>
+      <desc id="d6d">JavaScript escribe el espectro en input_ptr, llama a process y lee seis valores de output_ptr.</desc>
+      <defs><marker id="p3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9b9cb"/></marker></defs>
+      <rect class="caja" x="10" y="10" width="150" height="420" rx="6"/><text class="t" x="85" y="40" text-anchor="middle">JavaScript</text>
+      <text class="s" x="85" y="90" text-anchor="middle">1. escribe 4096</text><text class="s" x="85" y="108" text-anchor="middle">valores</text>
+      <text class="s" x="85" y="190" text-anchor="middle">2. llama</text><text class="s" x="85" y="208" text-anchor="middle">process(len, rate)</text>
+      <text class="s" x="85" y="340" text-anchor="middle">4. lee 6 valores</text>
+      <rect class="caja amarilla" x="210" y="10" width="300" height="420" rx="6"/><text class="t" x="360" y="40" text-anchor="middle">Memoria lineal de Wasm</text>
+      <rect x="230" y="60" width="260" height="100" rx="4" fill="#2e0e27" stroke="#ffc82e"/><text class="t" x="360" y="100" text-anchor="middle">INPUT</text><text class="s" x="360" y="122" text-anchor="middle">4096 × f32 · input_ptr()</text>
+      <rect x="230" y="190" width="260" height="60" rx="4" fill="#2e0e27" stroke="#ff2f92"/><text class="t" x="360" y="226" text-anchor="middle">process() → analyze()</text>
+      <rect x="230" y="290" width="260" height="100" rx="4" fill="#2e0e27" stroke="#7dffb0"/><text class="t" x="360" y="330" text-anchor="middle">OUTPUT</text><text class="s" x="360" y="352" text-anchor="middle">6 × f32 · output_ptr()</text>
+      <text class="s" x="360" y="415" text-anchor="middle">3. escribe graves…nivel</text>
+      <path marker-end="url(#p3)" class="flecha a" d="M160 100H228"/><path marker-end="url(#p3)" class="flecha" d="M160 205H228"/><path marker-end="url(#p3)" class="flecha" d="M228 340H160"/>
+    </svg>
+  </div>
+</section>
+
+<!-- 7 -->
+<section aria-labelledby="t7">
+  <h2 id="t7">analyze(): qué calcula, línea por línea</h2>
+  <div class="dos desigual">
+<pre><span class="k">for</span> (i, &amp;value) <span class="k">in</span> input.iter().enumerate().skip(<span class="n">1</span>) {
+  <span class="c">// 1. a qué frecuencia corresponde este bin</span>
+  <span class="k">let</span> hz = i <span class="k">as</span> f64 * rate / (<span class="n">2.0</span> * input.len() <span class="k">as</span> f64);
+  <span class="k">if</span> hz &lt; <span class="n">20.0</span> { <span class="k">continue</span>; }   <span class="c">// bajo 20 Hz no se oye</span>
+  <span class="k">let</span> a = bounded(value <span class="k">as</span> f64);
+  <span class="c">// 2. suma de energía por banda</span>
+  bands[<span class="k">if</span> hz &lt;= <span class="n">150.0</span> {<span class="n">0</span>}
+        <span class="k">else if</span> hz &lt;= <span class="n">2000.0</span> {<span class="n">1</span>} <span class="k">else</span> {<span class="n">2</span>}] += a * a;
+  <span class="c">// 3. para el centroide</span>
+  weight += a;  weighted_hz += a * hz;
+}
+<span class="k">let</span> bass  = bounded(bands[<span class="n">0</span>].sqrt());
+<span class="k">let</span> latched = <span class="k">if</span> previous { bass &gt; <span class="n">0.25</span> }
+              <span class="k">else</span> { bass &gt;= <span class="n">0.45</span> };
+<span class="k">let</span> rms = bounded(bands.iter().sum::&lt;f64&gt;().sqrt());
+<span class="c">// nivel = 1.25·rms / (0.25 + rms)</span></pre>
+    <div style="display:flex;flex-direction:column;gap:.9rem">
+      <div><h3>Bins a hercios</h3><p>El bin <code>i</code> representa <code>i · rate / (2 · N)</code> Hz. Con 48 000 Hz y 4096 bins, cada bin ocupa unos 5,86 Hz.</p></div>
+      <div><h3>Bandas</h3><p>Graves hasta 150 Hz, medios hasta 2000 Hz y agudos el resto. Cada banda es la raíz de la suma de amplitudes al cuadrado: una medida de energía (RMS).</p></div>
+      <div><h3>Centroide</h3><p>Frecuencia media ponderada por amplitud, dividida entre la mitad de la frecuencia de muestreo. Un sonido brillante da un número mayor.</p></div>
+      <div><h3>Nivel</h3><p>El volumen total comprimido con <code>1,25·r / (0,25 + r)</code>, para que los sonidos flojos se noten y los fuertes no se salgan.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section aria-labelledby="t8">
+  <h2 id="t8">Qué bin cae en qué banda</h2>
+  <p>Mueve el control y comprueba el cálculo de <code>hz</code> con 48 000 Hz de muestreo y 4096 bins.</p>
+  <div class="control">
+    <label for="bin">Número de bin</label>
+    <input id="bin" type="range" min="0" max="4095" step="1" value="10">
+    <div>Bin <output id="binv">10</output> → <output id="hzv">58,6</output> Hz → <output id="banda">graves</output></div>
+    <div class="bandas" aria-hidden="true">
+      <div style="flex:0 0 .1%;background:#a98aa0"></div>
+      <div style="flex:0 0 .54%;background:#ff2f92"></div>
+      <div style="flex:0 0 7.7%;background:#ffc82e"></div>
+      <div style="flex:1;background:#7dffb0">agudos</div>
+    </div>
+    <p class="pie">Escala real. Gris: bins 0 a 3 (bajo 20 Hz, se ignoran). Rosa: graves, bins 4 a 25. Amarillo: medios, bins 26 a 341. Verde: agudos, bins 342 a 4095.</p>
+    <p class="pie">Los graves ocupan 22 de 4096 bins: una franja casi invisible, pero con mucha energía en la música de este juego.</p>
+  </div>
+</section>
+
+<!-- 9 -->
+<section aria-labelledby="t9">
+  <h2 id="t9">El pulso: por qué hay dos umbrales</h2>
+  <div class="dos">
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <p>El pulso vale 1 durante un único fotograma, cuando los graves cruzan hacia arriba el umbral <strong>alto, 0,45</strong>. Para volver a armarse deben bajar a <strong>0,25</strong> o menos.</p>
+      <p>Esa diferencia se llama <strong>histéresis</strong>. Sin ella, unos graves que oscilan cerca de 0,4 dispararían un pulso por cada fotograma.</p>
+      <p class="nota">No es un detector de tempo (BPM). Solo detecta el comienzo de un golpe de bajo.</p>
+    </div>
+    <div class="control">
+      <label for="g">Graves de este fotograma</label>
+      <input id="g" type="range" min="0" max="100" step="1" value="0">
+      <div>Graves: <output id="gv">0,00</output></div>
+      <div class="estado" id="est" role="status" aria-live="polite">Armado. Pulso: no.</div>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap"><button type="button" id="sec">Probar la secuencia del test</button><button type="button" id="rea">Reiniciar</button></div>
+      <p class="pie">La secuencia 0,5 → 0,3 → 0,25 → 0,5 es la del test <code>hysteresis</code> de <code>lib.rs</code>: pulso, nada, nada, pulso.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section aria-labelledby="t10">
+  <h2 id="t10">Seis números, siete efectos</h2>
+  <p>Es la tabla del reto: característica, propiedad que cambia y qué debería percibirse. Está completa en <code>docs/MAPEO.md</code>.</p>
+  <div style="overflow:auto">
+  <table class="tabla">
+    <thead><tr><th>Característica</th><th>Propiedad visual</th><th>Qué se percibe</th></tr></thead>
+    <tbody>
+      <tr><td>Graves (20 a 150 Hz)</td><td>El coche sube y baja hasta 0,04 m, y los conos de las bocinas se mueven hasta 0,02 m</td><td>La vibración sale del coche</td></tr>
+      <tr><td>Graves y distancia</td><td>Los vecinos reaccionan con más fuerza cuanto más cerca están</td><td>Cerca duele; lejos casi no se nota</td></tr>
+      <tr><td>Medios (150 a 2000 Hz)</td><td>Los toldos del tianguis se deforman un poco</td><td>La decoración respira con la voz</td></tr>
+      <tr><td>Agudos (más de 2000 Hz)</td><td>Brillo de las luces del coche, entre 0,2 y 0,8 de su intensidad</td><td>Los sonidos agudos hacen destellar el coche</td></tr>
+      <tr><td>Centroide</td><td>Matiz de esas luces, del naranja al amarillo</td><td>Más brillante, más amarillo</td></tr>
+      <tr><td>Pulso</td><td>Un empujón extra de los toldos durante un fotograma</td><td>Acento visual en el golpe de bajo</td></tr>
+      <tr><td>Nivel</td><td>Densidad de la niebla, de 0,0035 a 0,0042</td><td>El volumen ocupa más espacio en el barrio</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="nota">Estas cifras son parámetros elegidos para el juego. No son mediciones de un coche ni de una respuesta humana al ruido. Su amplitud visible está pendiente de revisión con una persona mirando y oyendo.</p>
+</section>
+
+<!-- 11 -->
+<section aria-labelledby="t11">
+  <h2 id="t11">Una pieza de Rust, dos implementaciones</h2>
+  <div class="dos">
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <p>La misma lógica existe dos veces: en <code>lib.rs</code> (Rust) y en <code>analyzeSpectrum</code> de <code>web/src/wasm-audio.js</code> (JavaScript). La segunda es el respaldo si el Wasm no carga.</p>
+      <p>Para que no se separen, comparten vectores de prueba: silencio, NaN, infinito, límites, un impulso de 50 Hz, histéresis y fronteras de banda.</p>
+      <p>El 10 dic 2026 se ejecutó el binario real contra 36 vectores con <code>web/tools/verify-wasm.mjs</code>. Rust y JavaScript deben coincidir con una tolerancia de <code>1e-6</code>.</p>
+    </div>
+    <div>
+      <h3>Qué se comprobó</h3>
+      <p>La equivalencia entre el binario y el respaldo en esos 36 vectores. Los tests de Rust (<code>cargo test</code>) contienen los mismos casos.</p>
+      <h3 style="margin-top:1rem">Qué no se comprobó</h3>
+      <p>Que el resultado suene o se vea bien a oído. Eso necesita a Andrea probando el juego con audio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section aria-labelledby="t12">
+  <h2 id="t12">El juego por dentro</h2>
+  <svg viewBox="0 0 1200 420" role="img" aria-labelledby="d12t d12d">
+    <title id="d12t">Módulos del juego</title>
+    <desc id="d12d">game.js coordina módulos de jugador, coche, gente, radio, cámara y visualizador.</desc>
+    <defs><marker id="p4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9b9cb"/></marker></defs>
+    <rect class="caja amarilla" x="480" y="150" width="240" height="100" rx="8"/><text class="t" x="600" y="195" text-anchor="middle">game.js</text><text class="s" x="600" y="218" text-anchor="middle">bucle de cada fotograma</text>
+    <rect class="caja" x="20" y="20" width="230" height="70" rx="6"/><text class="t" x="135" y="50" text-anchor="middle">player-controller</text><text class="s" x="135" y="72" text-anchor="middle">caminar, colisiones</text>
+    <rect class="caja" x="20" y="175" width="230" height="70" rx="6"/><text class="t" x="135" y="205" text-anchor="middle">car-controller</text><text class="s" x="135" y="227" text-anchor="middle">puertas, cofre, llave</text>
+    <rect class="caja" x="20" y="330" width="230" height="70" rx="6"/><text class="t" x="135" y="360" text-anchor="middle">vehicle · car-state</text><text class="s" x="135" y="382" text-anchor="middle">conducir, velocidad</text>
+    <rect class="caja" x="950" y="20" width="230" height="70" rx="6"/><text class="t" x="1065" y="50" text-anchor="middle">npc-runtime · npc</text><text class="s" x="1065" y="72" text-anchor="middle">gente, golpes, saludos</text>
+    <rect class="caja" x="950" y="175" width="230" height="70" rx="6"/><text class="t" x="1065" y="205" text-anchor="middle">radio · blast</text><text class="s" x="1065" y="227" text-anchor="middle">10 estaciones, cadena</text>
+    <rect class="caja" x="950" y="330" width="230" height="70" rx="6"/><text class="t" x="1065" y="360" text-anchor="middle">camera-rig</text><text class="s" x="1065" y="382" text-anchor="middle">tercera y primera persona</text>
+    <rect class="caja" x="480" y="330" width="240" height="70" rx="6"/><text class="t" x="600" y="360" text-anchor="middle">wasm-audio · visualizer</text><text class="s" x="600" y="382" text-anchor="middle">el análisis y su efecto</text>
+    <rect class="caja" x="480" y="20" width="240" height="70" rx="6"/><text class="t" x="600" y="50" text-anchor="middle">game-world · voces</text><text class="s" x="600" y="72" text-anchor="middle">cargar el barrio, 46 voces</text>
+    <path marker-end="url(#p4)" class="flecha" d="M250 55L480 165"/><path marker-end="url(#p4)" class="flecha" d="M250 210H478"/><path marker-end="url(#p4)" class="flecha" d="M250 365L480 235"/>
+    <path marker-end="url(#p4)" class="flecha" d="M950 55L720 165"/><path marker-end="url(#p4)" class="flecha" d="M950 210H722"/><path marker-end="url(#p4)" class="flecha" d="M950 365L720 235"/>
+    <path marker-end="url(#p4)" class="flecha" d="M600 330V252"/><path marker-end="url(#p4)" class="flecha" d="M600 90V148"/>
+  </svg>
+  <p><code>game.js</code> es el único que conoce a todos. Cada módulo es una pieza pequeña que se prueba sola: por eso hay tests de cámara, coche, controles, lógica y ensamblaje del juego.</p>
+</section>
+
+<!-- 13 -->
+<section aria-labelledby="t13">
+  <h2 id="t13">El mundo, la gente y el coche</h2>
+  <div class="dos">
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <p><strong>El barrio</strong> se modeló en Blender y se exporta a archivos GLB que Three.js carga con <code>GLTFLoader</code>. Los scripts de Blender los escribió Codex; Andrea dirigió el diseño y las capturas.</p>
+      <p><strong>La gente</strong>: diez modelos distintos, con clips de animación de Mixamo. Cada persona es un clon con su propio esqueleto (<code>SkeletonUtils.clone</code>) y sigue una ruta por la banqueta. Si la golpeas, reacciona; si pasa cerca el coche con graves, reacciona más.</p>
+      <p><strong>El coche</strong>: un Tsuru con puertas y cofre que se animan, un autoestéreo propio (modelo «Car Radio» de Nohal, licencia CC BY-SA 4.0) y bocinas cuyos conos reciben los graves.</p>
+      <p><strong>Las voces</strong>: 46 frases generadas con ElevenLabs (16 de ataque y furia, 6 de golpe y atropello, 24 de chisme).</p>
+    </div>
+    <div style="display:grid;gap:1rem">
+      <figure><img src="img/4b_llave_abierto.png" alt="Captura: el Tsuru rosa con las puertas y el cofre abiertos junto a un puesto de tianguis" width="1280" height="577" loading="lazy"><figcaption>Llave puesta: puertas y cofre abiertos.</figcaption></figure>
+      <figure><img src="img/6_conduccion.png" alt="Captura: vista desde dentro del coche con el volante rosa, el autoestéreo en 88,5 FM y 14 km/h" width="1280" height="577" loading="lazy"><figcaption>Primera persona dentro del coche, con el autoestéreo en pantalla.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section aria-labelledby="t14">
+  <h2 id="t14">Cómo se controla y cómo se comprueba</h2>
+  <div class="dos">
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <h3>Controles</h3>
+      <p><span class="tecla">W A S D</span> caminar o conducir · <span class="tecla">E</span> llave o subir · <span class="tecla">F</span> golpear · <span class="tecla">G</span> saludar · <span class="tecla">V</span> cámara · <span class="tecla">Q</span> <span class="tecla">T</span> cambiar de estación · <span class="tecla">H</span> menú · <span class="tecla">P</span> reproducir o pausar.</p>
+      <p>El menú tiene volumen, silencio, repetición, búsqueda en la canción, reinicio y un aviso de estado con <code>role="status"</code>. El movimiento reducido del sistema (<code>prefers-reduced-motion</code>) apaga la vibración y la escala de toldos.</p>
+      <h3>Pruebas</h3>
+      <p>76 tests con <code>node --test</code> (<code>cd web &amp;&amp; npm test</code>), más los tests de Rust que trae <code>lib.rs</code>. Comprueban la interfaz del Wasm, que existan los 46 audios y los GLB, que no haya secretos en el repositorio y que la documentación del reto esté completa. Los 76 pasaron en local y en GitHub Actions; los de Rust no se ejecutaron al preparar esta presentación.</p>
+    </div>
+    <div>
+      <h3>Publicación</h3>
+      <svg viewBox="0 0 520 330" role="img" aria-labelledby="d14t">
+        <title id="d14t">De git push a GitHub Pages</title>
+        <defs><marker id="p5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9b9cb"/></marker></defs>
+        <rect class="caja" x="10" y="10" width="500" height="50" rx="5"/><text class="t" x="260" y="42" text-anchor="middle">git push a main</text>
+        <rect class="caja" x="10" y="90" width="500" height="50" rx="5"/><text class="t" x="260" y="122" text-anchor="middle">npm ci + npm test (si falla, no se publica)</text>
+        <rect class="caja amarilla" x="10" y="170" width="500" height="70" rx="5"/><text class="t" x="260" y="198" text-anchor="middle">Montar el sitio en una copia</text><text class="s" x="260" y="220" text-anchor="middle">las rutas /assets/… pasan a /barrio-san-miguel/assets/…</text>
+        <rect class="caja" x="10" y="270" width="500" height="50" rx="5"/><text class="t" x="260" y="302" text-anchor="middle">GitHub Pages</text>
+        <path marker-end="url(#p5)" class="flecha" d="M260 60V90"/><path marker-end="url(#p5)" class="flecha" d="M260 140V170"/><path marker-end="url(#p5)" class="flecha" d="M260 240V270"/>
+      </svg>
+      <p class="pie" style="margin-top:.6rem">La copia con rutas cambiadas existe porque Pages sirve el sitio bajo <code>/barrio-san-miguel/</code> y el código usa rutas desde la raíz. El código fuente no se toca.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section aria-labelledby="t15">
+  <h2 id="t15">Quién hizo qué, y qué falta</h2>
+  <div class="dos">
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <h3>Reparto</h3>
+      <p><strong>Andrea</strong> dirigió el diseño, decidió cada cambio, aportó el contexto de su barrio, puso las canciones y las capturas, y asume la responsabilidad legal de las canciones comerciales.</p>
+      <p><strong>OpenAI Codex</strong> escribió el Rust y los scripts de Blender; el código y los textos de la entrega se hicieron con su asistencia. <strong>Claude</strong> integró, escribió tests y documentación y revisó. <strong>ElevenLabs</strong> generó las voces.</p>
+      <p class="nota">Esto está declarado en <code>web/AI-USE.md</code> y <code>docs/DECLARACION.md</code>. Quien defienda el proyecto debe saber explicar <code>analyze()</code> sin ayuda; esta presentación y la diapositiva 7 existen para eso.</p>
+    </div>
+    <div class="pendiente">
+      <strong>Pendiente, sin inventar:</strong>
+      <ul style="margin:.5rem 0 0;padding-left:1.2rem">
+        <li>Probar el juego con audio real en navegador: conducir con W, el giro de llave y las voces.</li>
+        <li>Volver al inicio del juego sin pedirlo: causa sin encontrar.</li>
+        <li>Casas transparentes cerca de la cancha: no reproducidas.</li>
+        <li>Arreglos de Blender: UV de banquetas, fachadas traseras.</li>
+        <li>Créditos de procedencia de modelos, texturas y fuentes.</li>
+        <li>Auditoría independiente de los últimos cambios.</li>
+        <li>Fechas de sesiones, una sugerencia rechazada y la declaración de autoría en <code>AI-USE.md</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section aria-labelledby="t16">
+  <h2 id="t16">Glosario para la defensa</h2>
+  <dl class="glos dos">
+    <div>
+      <dt>FFT</dt><dd>Transformada rápida de Fourier. Convierte una señal que cambia en el tiempo en cuánta energía hay en cada frecuencia.</dd>
+      <dt>Bin</dt><dd>Un «cajón» de la FFT. Con 8192 muestras salen 4096 bins útiles; cada uno cubre unos 5,86 Hz a 48 kHz.</dd>
+      <dt>dB y dBFS</dt><dd>Decibelios. En digital, 0 dBFS es el máximo posible; −6 dBFS es la mitad de amplitud.</dd>
+      <dt>RMS</dt><dd>Raíz de la media de los cuadrados. Una forma de medir la energía de una señal.</dd>
+      <dt>Centroide espectral</dt><dd>El «centro de gravedad» del espectro. Más agudo, número más alto.</dd>
+    </div>
+    <div>
+      <dt>Histéresis</dt><dd>Dos umbrales distintos para subir y bajar, para evitar que un valor en el borde parpadee.</dd>
+      <dt>WebAssembly</dt><dd>Formato binario que el navegador ejecuta a velocidad cercana a la nativa. Rust compila a él.</dd>
+      <dt>Memoria lineal</dt><dd>El bloque de bytes que comparten JavaScript y Wasm. Se accede por posiciones (punteros).</dd>
+      <dt>ABI</dt><dd>El contrato de cómo se llaman las funciones y dónde están los datos. Aquí: <code>memory</code>, <code>capacity</code>, <code>input_ptr</code>, <code>output_ptr</code>, <code>process</code>, <code>reset</code>.</dd>
+      <dt>Morph target</dt><dd>Una forma alternativa de una malla. Se mezcla con la original para deformarla sin tocar su geometría base.</dd>
+    </div>
+  </dl>
+  <p class="pie">Repositorio: <a href="https://github.com/Andreavilaro0/barrio-san-miguel">github.com/Andreavilaro0/barrio-san-miguel</a> · Juego: <a href="https://andreavilaro0.github.io/barrio-san-miguel/">andreavilaro0.github.io/barrio-san-miguel</a></p>
+</section>
+
+</main>
+
+<script>
+(()=>{
+  const $=id=>document.getElementById(id), fmt=(v,d=2)=>v.toFixed(d).replace('.',',');
+  // Navegación
+  const secs=[...document.querySelectorAll('main > section')], pos=$('pos');
+  const actual=()=>{let m=0,b=1e9;secs.forEach((s,i)=>{const d=Math.abs(s.getBoundingClientRect().top);if(d<b){b=d;m=i}});return m};
+  const ir=i=>secs[Math.max(0,Math.min(secs.length-1,i))].scrollIntoView();
+  const actualizar=()=>{pos.textContent=`${actual()+1} / ${secs.length}`};
+  addEventListener('scroll',actualizar,{passive:true});actualizar();
+  const s0=+new URLSearchParams(location.search).get('s');if(s0>1){document.documentElement.style.scrollBehavior='auto';scrollTo(0,secs[Math.min(secs.length,s0)-1].offsetTop);document.documentElement.style.scrollBehavior='';}
+  const so=+new URLSearchParams(location.search).get('solo');if(so)secs.forEach((x,i)=>{if(i!==so-1)x.style.display='none'});
+  $('ant').onclick=()=>ir(actual()-1);$('sig').onclick=()=>ir(actual()+1);
+  addEventListener('keydown',e=>{
+    if(e.target.matches('input,button'))return;
+    if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)){e.preventDefault();ir(actual()+1)}
+    if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();ir(actual()-1)}
+  });
+  // dB → lineal
+  const db=$('db'),calc=()=>{const d=+db.value,l=10**(d/20),l4=Math.min(1,4*l);
+    $('dbv').textContent=String(d).replace('-','−');$('lin').textContent=fmt(l,3);$('lin4').textContent=fmt(l4,3)};
+  db.oninput=calc;calc();
+  // bin → Hz → banda (48000 Hz, 4096 bins)
+  const bin=$('bin'),b=()=>{const i=+bin.value,hz=i*48000/(2*4096);
+    $('binv').textContent=i;$('hzv').textContent=fmt(hz,1);
+    $('banda').textContent=hz<20?'bajo 20 Hz: se ignora':hz<=150?'graves':hz<=2000?'medios':'agudos'};
+  bin.oninput=b;b();
+  // histéresis
+  const g=$('g'),est=$('est');let latched=false;
+  const paso=v=>{const next=latched?v>.25:v>=.45,pulso=next&&!latched;latched=next;
+    $('gv').textContent=fmt(v);
+    est.innerHTML=(latched?'Disparado':'Armado')+'. Pulso: '+(pulso?'<span class="si">sí</span>':'<span class="no">no</span>')+'.';return pulso};
+  g.oninput=()=>paso(+g.value/100);
+  let timer=null;
+  $('rea').onclick=()=>{clearInterval(timer);latched=false;g.value=0;paso(0)};
+  $('sec').onclick=()=>{clearInterval(timer);latched=false;const sec=[.5,.3,.25,.5];let i=0;
+    timer=setInterval(()=>{if(i>=sec.length){clearInterval(timer);return}g.value=sec[i]*100;paso(sec[i]);i++},900)};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const mod=import('../src/player-controller.js');
+const square=[{x:-5,z:-5},{x:5,z:-5},{x:5,z:5},{x:-5,z:5}];
+test('jugador: velocidad, diagonal, orientación relativa y animación',async()=>{
+ const p=await mod;
+ assert.equal(Math.hypot(...Object.values(p.velocidad({forward:true,right:true}))),p.WALK_SPEED);
+ assert.equal(p.velocidad({forward:true,run:true}).z,-p.RUN_SPEED);
+ assert.ok(p.velocidad({forward:true},-Math.PI/2).x>1.39);
+ assert.equal(p.orientacion({x:1,z:0}),Math.PI/2);
+ assert.equal(p.orientacion({},NaN),0);
+ assert.equal(p.animacionVelocidad(NaN),'quieto');assert.equal(p.animacionVelocidad(1.4),'caminar');assert.equal(p.animacionVelocidad(3.8),'correr');
+ assert.deepEqual(p.velocidad(null,NaN),{x:0,z:0});
+});
+test('jugador: cajas, cilindros, radio y borde navegable',async()=>{
+ const p=await mod, box={type:'box',min:{x:1,z:-1},max:{x:2,z:1}};
+ const cylinder={type:'cylinder',center:{x:0,z:0},radius:1};
+ assert.equal(p.colision({x:0.8,z:0},.25,box),true);
+ assert.equal(p.colision({x:0.7,z:0},.25,box),false);
+ assert.equal(p.colision({x:1.2,z:0},.25,cylinder),true);
+ let pos={x:0,z:0}; for(let i=0;i<60;i++) pos=p.mover(pos,{x:3.8,z:0},.1,square,[box]);
+ assert.ok(pos.x<=.75 && pos.x>.65);
+ pos={x:0,z:0}; for(let i=0;i<60;i++) pos=p.mover(pos,{x:3.8,z:0},.1,square);
+ assert.ok(pos.x<=4.75+1e-9 && pos.x>4.65);
+ assert.equal(p.dentroPoligono({x:5,z:0},square),true);
+ assert.equal(p.dentroPoligono({x:5,z:0},square,.25),false);
+});
+test('jugador: entradas inválidas, vacío, inmutabilidad y dt acotado',async()=>{
+ const p=await mod,pos=Object.freeze({x:0,z:0});
+ assert.deepEqual(p.mover(pos,{x:NaN,z:0},.1,square),pos);
+ assert.deepEqual(p.mover(pos,{x:1,z:0},NaN,square),pos);
+ assert.equal(p.mover(pos,{x:1,z:0},999,square).x,.1);
+ assert.throws(()=>p.mover(pos,{x:0,z:0},.1,[]),/Polígono/);
+ assert.throws(()=>p.mover({x:NaN,z:0},{x:0,z:0},.1,square),/Jugador/);
+ assert.throws(()=>p.colision(pos,.25,{}),/Obstáculo/);
+ assert.throws(()=>p.mover(pos,{x:0,z:0},.1,square,[{type:'box',min:pos,max:{x:NaN,z:0}}]),/Obstáculo/);
+ assert.throws(()=>p.mover({x:8,z:0},{x:0,z:0},.1,square),/zona libre/);
+});
+test('jugador: deslizamiento, cilindro, pared fina y polígono cóncavo',async()=>{
+ const p=await mod;
+ const wall={type:'box',min:{x:.5,z:-2},max:{x:.501,z:2}};
+ let pos={x:0,z:0};for(let i=0;i<10;i++)pos=p.mover(pos,{x:2,z:2},.1,square,[wall]);
+ assert.ok(pos.x<=.25+1e-9);assert.ok(pos.z>1.8);
+ const cylinder={type:'cylinder',center:{x:1,z:0},radius:.3};pos={x:0,z:0};
+ for(let i=0;i<10;i++)pos=p.mover(pos,{x:3.8,z:0},.1,square,[cylinder]);assert.ok(pos.x<=.45+1e-9);
+ const concave=[{x:0,z:0},{x:4,z:0},{x:4,z:1},{x:1,z:1},{x:1,z:4},{x:0,z:4}];
+ assert.equal(p.dentroPoligono({x:2,z:2},concave),false);
+ pos={x:.5,z:2};for(let i=0;i<20;i++)pos=p.mover(pos,{x:3.8,z:0},.1,concave);assert.ok(pos.x<=.75+1e-9);
+ assert.throws(()=>p.dentroPoligono({x:0,z:0},[{x:0,z:0},{x:1,z:0},{x:2,z:0}]),/superficie/);
+ assert.throws(()=>p.colision({x:NaN,z:0},.25,wall),/Cuerpo/);
+});
